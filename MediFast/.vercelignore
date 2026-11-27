@@ -1,0 +1,6 @@
+**/node_modules
+**/.env
+e2e
+backend/tests
+frontend/dist
+docs/screenshots

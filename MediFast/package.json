@@ -1,0 +1,12 @@
+{
+  "name": "medifast",
+  "private": true,
+  "type": "module",
+  "description": "Hyperlocal medicine delivery for a college campus",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "install:all": "npm ci --prefix backend && npm ci --prefix frontend",
+    "vercel-build": "node backend/scripts/db.js deploy && npm run build --prefix frontend",
+    "test": "npm test --prefix backend && npm test --prefix frontend"
+  }
+}

@@ -1,0 +1,45 @@
+# Runs the whole app with one command:   docker compose up --build
+#   App   http://localhost:8080        (the API is served under http://localhost:8080/api)
+#   Docs  http://localhost:8080/api/docs
+#
+# Optional features (live updates, online payments, email) switch on when you add their
+# keys under api.environment below; see backend/.env.example for the names.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: medifast
+      POSTGRES_PASSWORD: medifast
+      POSTGRES_DB: medifast
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medifast"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://medifast:medifast@db:5432/medifast
+      # Change this for anything other than a local demo.
+      JWT_SECRET: ${JWT_SECRET:-docker_demo_secret_change_me_to_something_long_and_random}
+      APP_URL: http://localhost:8080
+      CLIENT_URL: http://localhost:8080
+      # Served over plain http locally, so the login cookie can't be HTTPS-only.
+      COOKIE_SECURE: "false"
+      PORT: 5000
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  db-data:
